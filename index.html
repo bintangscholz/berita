@@ -43,12 +43,23 @@
   .brand h1{font-size:26px;line-height:1;margin:0;font-weight:800;letter-spacing:-.02em}
   .brand h1 span{color:var(--blue)}
   .brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
-  .search{display:flex;align-items:center;gap:8px;background:var(--blue-soft);
-    border:1px solid var(--blue-line);border-radius:999px;padding:0 8px 0 14px;min-height:44px}
-  .search svg{flex:none;color:var(--blue)}
+  .search{display:flex;align-items:center;gap:6px;background:var(--blue-soft);
+    border:1px solid var(--blue-line);border-radius:999px;padding:3px 3px 3px 14px;min-height:46px;
+    transition:border-color .15s,box-shadow .15s,background .15s}
+  .search:focus-within{background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .search>svg{flex:none;color:var(--blue)}
   .search input{border:0;background:transparent;outline:none;font:inherit;font-size:14px;
-    color:var(--ink);width:170px;min-height:42px}
+    color:var(--ink);width:150px;min-width:0;min-height:38px}
   .search input::placeholder{color:var(--muted)}
+  .search input::-webkit-search-cancel-button{display:none}
+  .search-clear{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:transparent;
+    color:var(--muted);display:grid;place-items:center;padding:0}
+  .search-clear:hover{background:var(--blue-soft);color:var(--blue-dark)}
+  .search-clear[hidden]{display:none}
+  .search-submit{flex:none;min-height:38px;padding:0 16px;border:0;border-radius:999px;
+    background:var(--blue);color:#fff;font-weight:700;font-size:14px}
+  .search-submit:hover{background:var(--blue-dark)}
+  mark{background:#cfe6ff;color:inherit;border-radius:3px;padding:0 1px}
   .refresh{
     display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;
     border-radius:999px;border:1px solid var(--blue);background:#fff;color:var(--blue);
@@ -199,10 +210,14 @@
           <p>Headline terbaru dari media Indonesia</p>
         </div>
       </div>
-      <label class="search">
+      <form class="search" id="searchForm" role="search">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="search" type="search" placeholder="Cari berita" aria-label="Cari berita">
-      </label>
+        <input id="search" type="search" placeholder="Cari berita…" aria-label="Cari berita" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" id="searchClear" type="button" aria-label="Hapus pencarian" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <button class="search-submit" type="submit">Cari</button>
+      </form>
       <button class="refresh" id="refresh" type="button">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         Perbarui
@@ -298,12 +313,38 @@
     { path:"kumparan/terbaru", name:"kumparan" },
     { path:"okezone/terbaru",  name:"Okezone" }
   ];
+  /* Pencarian menyapu kategori lain juga, bukan cuma berita yang sedang tampil. */
+  var SEARCH_SOURCES = MIXED_SOURCES.concat([
+    { path:"cnn/nasional",      name:"CNN Indonesia" },
+    { path:"cnn/internasional", name:"CNN Indonesia" },
+    { path:"cnn/ekonomi",       name:"CNN Indonesia" },
+    { path:"cnn/teknologi",     name:"CNN Indonesia" },
+    { path:"cnn/olahraga",      name:"CNN Indonesia" },
+    { path:"cnn/hiburan",       name:"CNN Indonesia" },
+    { path:"antara/politik",    name:"ANTARA News" },
+    { path:"antara/ekonomi",    name:"ANTARA News" },
+    { path:"antara/bola",       name:"ANTARA News" },
+    { path:"antara/dunia",      name:"ANTARA News" },
+    { path:"antara/tekno",      name:"ANTARA News" },
+    { path:"antara/hiburan",    name:"ANTARA News" },
+    { path:"cnbc/market",       name:"CNBC Indonesia" },
+    { path:"cnbc/tech",         name:"CNBC Indonesia" },
+    { path:"republika/news",    name:"Republika" },
+    { path:"republika/bola",    name:"Republika" },
+    { path:"republika/internasional", name:"Republika" },
+    { path:"okezone/sports",    name:"Okezone" },
+    { path:"okezone/economy",   name:"Okezone" },
+    { path:"okezone/techno",    name:"Okezone" },
+    { path:"okezone/celebrity", name:"Okezone" }
+  ]);
   var PAGE = 12;
 
   var els = {
     today: document.getElementById("today"),
     cats: document.getElementById("cats"),
+    searchForm: document.getElementById("searchForm"),
     search: document.getElementById("search"),
+    searchClear: document.getElementById("searchClear"),
     refresh: document.getElementById("refresh"),
     ticker: document.getElementById("ticker"),
     tickerLink: document.getElementById("tickerLink"),
@@ -323,7 +364,11 @@
     updatedAt: document.getElementById("updatedAt")
   };
 
-  var state = { category:"terbaru", articles:[], shown:PAGE, query:"", requestId:0, tickerTimer:null, tickerIndex:0 };
+  var state = {
+    category:"terbaru", articles:[], shown:PAGE, query:"", requestId:0,
+    tickerTimer:null, tickerIndex:0,
+    searchArticles:[], searchLoading:false, searchLoaded:false, searchError:false
+  };
 
   els.today.textContent = new Intl.DateTimeFormat("id-ID",{
     weekday:"long", day:"numeric", month:"long", year:"numeric"
@@ -384,6 +429,34 @@
     return span;
   }
 
+  function normalizeText(text){
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function queryTokens(){
+    var normalized = normalizeText(state.query);
+    return normalized ? normalized.split(" ").filter(Boolean) : [];
+  }
+
+  function highlightedNode(tag, text){
+    var node = el(tag);
+    var tokens = queryTokens().filter(function(t){ return t.length > 1; });
+    if (!tokens.length){ node.textContent = text; return node; }
+    var pattern = new RegExp("(" + tokens.map(function(t){
+      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }).join("|") + ")", "ig");
+    String(text).split(pattern).forEach(function(part){
+      if (!part) return;
+      if (tokens.indexOf(normalizeText(part)) !== -1) node.appendChild(el("mark", null, part));
+      else node.appendChild(document.createTextNode(part));
+    });
+    return node;
+  }
+
   function cardNode(article){
     var card = el("a","card");
     card.href = article.link;
@@ -392,8 +465,8 @@
     card.appendChild(imgNode(article,false));
     var body = el("div","body");
     body.appendChild(metaNode(article));
-    body.appendChild(el("h3",null,article.title));
-    if (article.description) body.appendChild(el("p",null,article.description));
+    body.appendChild(highlightedNode("h3", article.title));
+    if (article.description) body.appendChild(highlightedNode("p", article.description));
     var read = el("span","read","Baca di " + article.source);
     var arrow = el("span");
     arrow.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
@@ -403,12 +476,41 @@
     return card;
   }
 
+  function dedupeArticles(list){
+    var seen = {};
+    return list.filter(function(a){
+      var key = a.link || normalizeText(a.title);
+      if (!key || seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+  }
+
   function filtered(){
     if (!state.query) return state.articles;
-    var q = state.query.toLowerCase();
-    return state.articles.filter(function(a){
-      return (a.title + " " + (a.description || "") + " " + a.source).toLowerCase().indexOf(q) !== -1;
-    });
+    var tokens = queryTokens();
+    if (!tokens.length) return state.articles;
+    var phrase = tokens.join(" ");
+    var pool = dedupeArticles(state.articles.concat(state.searchArticles));
+    return pool.map(function(a){
+      var title = normalizeText(a.title);
+      var description = normalizeText(a.description);
+      var source = normalizeText(a.source);
+      var haystack = title + " " + description + " " + source;
+      var matches = tokens.every(function(t){ return haystack.indexOf(t) !== -1; });
+      if (!matches) return null;
+      var score = 0;
+      if (title.indexOf(phrase) !== -1) score += 100;
+      tokens.forEach(function(t){
+        if (title.indexOf(t) !== -1) score += 10;
+        if (source.indexOf(t) !== -1) score += 5;
+        if (description.indexOf(t) !== -1) score += 3;
+      });
+      return { article:a, score:score };
+    }).filter(Boolean).sort(function(x, y){
+      if (y.score !== x.score) return y.score - x.score;
+      return new Date(y.article.pubDate) - new Date(x.article.pubDate);
+    }).map(function(item){ return item.article; });
   }
 
   function render(){
@@ -419,11 +521,24 @@
     if (!list.length){
       els.content.hidden = true;
       els.state.hidden = false;
-      els.stateTitle.textContent = searching ? "Tidak ada hasil" : "Belum ada berita";
-      els.stateText.textContent = searching
-        ? 'Tidak ditemukan berita yang cocok dengan kata "' + state.query + '". Coba kata lain, atau hapus pencarian.'
-        : "Berita untuk kategori ini belum tersedia. Coba kategori lain atau perbarui halaman.";
-      els.stateBtn.textContent = searching ? "Hapus Pencarian" : "Coba Lagi";
+      if (searching && state.searchLoading){
+        els.stateTitle.textContent = "Mencari berita…";
+        els.stateText.textContent = 'Mencari "' + state.query + '" di semua sumber berita.';
+        els.stateBtn.textContent = "Batalkan Pencarian";
+        els.stateBtn.dataset.action = "clear-search";
+      } else if (searching && state.searchError && !state.articles.length){
+        els.stateTitle.textContent = "Pencarian gagal dimuat";
+        els.stateText.textContent = "Koneksi ke API berita sedang bermasalah. Periksa internet kamu, lalu coba lagi.";
+        els.stateBtn.textContent = "Coba Lagi";
+        els.stateBtn.dataset.action = "retry-search";
+      } else {
+        els.stateTitle.textContent = searching ? "Tidak ada hasil" : "Belum ada berita";
+        els.stateText.textContent = searching
+          ? 'Tidak ditemukan berita yang cocok dengan kata "' + state.query + '". Coba kata lain, atau hapus pencarian.'
+          : "Berita untuk kategori ini belum tersedia. Coba kategori lain atau perbarui halaman.";
+        els.stateBtn.textContent = searching ? "Hapus Pencarian" : "Coba Lagi";
+        els.stateBtn.dataset.action = searching ? "clear-search" : "reload";
+      }
       return;
     }
     els.state.hidden = true;
@@ -461,7 +576,9 @@
     var rest = list.slice(heroCount);
     var catLabel = CATEGORIES.filter(function(c){return c.id===state.category;})[0].label;
     els.sectionTitle.textContent = searching ? "Hasil Pencarian" : (state.category === "terbaru" ? "Berita Terbaru" : "Berita " + catLabel);
-    els.sectionInfo.textContent = list.length + " berita" + (searching ? ' untuk "' + state.query + '"' : "");
+    els.sectionInfo.textContent = list.length + " berita" +
+      (searching ? ' untuk "' + state.query + '"' : "") +
+      (searching && state.searchLoading ? " • mencari di semua sumber…" : "");
 
     els.grid.textContent = "";
     rest.slice(0, state.shown).forEach(function(a){ els.grid.appendChild(cardNode(a)); });
@@ -509,6 +626,49 @@
     });
   }
 
+  function ensureSearchCorpus(force){
+    if (state.searchLoading || (state.searchLoaded && !force)) return;
+    state.searchLoading = true;
+    state.searchError = false;
+    Promise.allSettled(SEARCH_SOURCES.map(function(s){
+      return fetchJson(s.path).then(function(posts){ return normalize(posts, s.name); });
+    })).then(function(results){
+      var all = [];
+      results.forEach(function(r){ if (r.status === "fulfilled") all = all.concat(r.value); });
+      if (!all.length) throw new Error("Semua sumber pencarian gagal dimuat");
+      all = dedupeArticles(all);
+      all.sort(function(a,b){ return new Date(b.pubDate) - new Date(a.pubDate); });
+      state.searchArticles = all.slice(0, 700);
+      state.searchLoaded = true;
+      var now = new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+      els.updatedAt.textContent = "Terakhir diperbarui pukul " + now;
+    }).catch(function(){
+      state.searchError = true;
+      state.searchLoaded = false;
+    }).finally(function(){
+      state.searchLoading = false;
+      if (state.query) render();
+    });
+  }
+
+  function applySearch(){
+    state.query = els.search.value.trim();
+    state.shown = PAGE;
+    els.searchClear.hidden = !els.search.value;
+    if (state.query) ensureSearchCorpus(false);
+    if (state.articles.length || state.query) render();
+  }
+
+  function clearSearch(focusInput){
+    els.search.value = "";
+    state.query = "";
+    state.shown = PAGE;
+    els.searchClear.hidden = true;
+    if (state.articles.length) render();
+    else if (els.loading.hidden) load();
+    if (focusInput) els.search.focus();
+  }
+
   function load(){
     var myRequest = ++state.requestId;
     state.shown = PAGE;
@@ -553,12 +713,14 @@
       startTicker();
     }).catch(function(){
       if (myRequest !== state.requestId) return;
+      if (state.query){ render(); return; }
       els.loading.hidden = true;
       els.content.hidden = true;
       els.state.hidden = false;
       els.stateTitle.textContent = "Berita gagal dimuat";
       els.stateText.textContent = "Koneksi ke API berita sedang bermasalah. Periksa internet kamu, lalu coba lagi.";
       els.stateBtn.textContent = "Coba Lagi";
+      els.stateBtn.dataset.action = "reload";
     }).finally(function(){
       if (myRequest === state.requestId){
         els.refresh.classList.remove("spinning");
@@ -571,8 +733,11 @@
     var btn = el("button","cat" + (cat.id === state.category ? " active" : ""), cat.label);
     btn.type = "button";
     btn.addEventListener("click", function(){
-      if (state.category === cat.id) return;
+      if (state.category === cat.id && !state.query) return;
       state.category = cat.id;
+      state.query = "";
+      els.search.value = "";
+      els.searchClear.hidden = true;
       Array.prototype.forEach.call(els.cats.children, function(b){ b.classList.remove("active"); });
       btn.classList.add("active");
       load();
@@ -580,29 +745,41 @@
     els.cats.appendChild(btn);
   });
 
-  els.refresh.addEventListener("click", load);
-  els.more.addEventListener("click", function(){
-    state.shown += PAGE;
-    render();
-  });
-  els.stateBtn.addEventListener("click", function(){
+  els.refresh.addEventListener("click", function(){
     if (state.query){
-      state.query = "";
-      els.search.value = "";
+      ensureSearchCorpus(true);
       render();
     } else {
       load();
     }
   });
+  els.more.addEventListener("click", function(){
+    state.shown += PAGE;
+    render();
+  });
+  els.stateBtn.addEventListener("click", function(){
+    var action = els.stateBtn.dataset.action;
+    if (action === "clear-search") clearSearch(true);
+    else if (action === "retry-search"){ ensureSearchCorpus(true); render(); }
+    else load();
+  });
 
   var searchTimer = null;
   els.search.addEventListener("input", function(){
+    els.searchClear.hidden = !els.search.value;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(function(){
-      state.query = els.search.value.trim();
-      state.shown = PAGE;
-      if (state.articles.length) render();
-    }, 200);
+    searchTimer = setTimeout(applySearch, 180);
+  });
+  els.searchForm.addEventListener("submit", function(event){
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    applySearch();
+    var target = els.content.hidden ? els.state : els.sectionTitle;
+    target.scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+  els.searchClear.addEventListener("click", function(){
+    clearTimeout(searchTimer);
+    clearSearch(true);
   });
 
   load();
