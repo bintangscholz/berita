@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Portal Berita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0b63ce; --blue-dark:#084a9c; --blue-soft:#eaf3fd; --blue-line:#d7e7f8;
+    --ink:#10233c; --muted:#5b6f86; --bg:#ffffff; --card:#ffffff; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* Bilah atas */
+  .topbar{background:var(--blue);color:#fff;font-size:13px}
+  .topbar .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:8px;padding-bottom:8px}
+  .topbar .tag{opacity:.85}
+  @media(max-width:560px){.topbar .tag{display:none}}
+
+  /* Kepala situs */
+  header{border-bottom:1px solid var(--blue-line);background:#fff}
+  .masthead{display:flex;align-items:center;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+  .brand .mark{
+    width:42px;height:42px;border-radius:11px;background:var(--blue);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;
+  }
+  .brand h1{font-size:26px;line-height:1;margin:0;font-weight:800;letter-spacing:-.02em}
+  .brand h1 span{color:var(--blue)}
+  .brand p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+  .search{display:flex;align-items:center;gap:8px;background:var(--blue-soft);
+    border:1px solid var(--blue-line);border-radius:999px;padding:0 8px 0 14px;min-height:44px}
+  .search svg{flex:none;color:var(--blue)}
+  .search input{border:0;background:transparent;outline:none;font:inherit;font-size:14px;
+    color:var(--ink);width:170px;min-height:42px}
+  .search input::placeholder{color:var(--muted)}
+  .refresh{
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;
+    border-radius:999px;border:1px solid var(--blue);background:#fff;color:var(--blue);
+    font-weight:700;font-size:14px;transition:background .15s,color .15s;
+  }
+  .refresh:hover{background:var(--blue);color:#fff}
+  .refresh svg{transition:transform .5s}
+  .refresh.spinning svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:640px){
+    .brand h1{font-size:22px}
+    .search{order:3;width:100%}
+    .search input{flex:1;width:auto}
+  }
+
+  /* Kategori */
+  nav.cats{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 16px}
+  .cat{
+    min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--blue-line);
+    background:#fff;color:var(--ink);font-weight:600;font-size:14px;transition:all .15s;
+  }
+  .cat:hover{border-color:var(--blue);color:var(--blue)}
+  .cat.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* Baris berita terbaru */
+  .ticker{background:var(--blue-soft);border-bottom:1px solid var(--blue-line)}
+  .ticker .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px;min-height:44px}
+  .ticker .label{
+    flex:none;background:var(--blue);color:#fff;font-size:11px;font-weight:800;
+    letter-spacing:.08em;padding:5px 10px;border-radius:6px;
+  }
+  .ticker a{font-size:14px;font-weight:600;color:var(--blue-dark);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ticker a:hover{text-decoration:underline}
+
+  main{padding:28px 0 8px}
+
+  /* Sorotan utama */
+  .hero{display:grid;grid-template-columns:2fr 1fr;gap:28px;margin-bottom:36px}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+  .featured{display:block;border-radius:var(--radius);overflow:hidden;border:1px solid var(--blue-line);background:#fff}
+  .featured .imgbox{aspect-ratio:16/8.2;background:var(--blue-soft);overflow:hidden}
+  .featured img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+  .featured:hover img{transform:scale(1.03)}
+  .featured .body{padding:20px 22px 22px}
+  .featured h2{margin:8px 0 10px;font-size:clamp(22px,3.4vw,32px);line-height:1.22;font-weight:800;letter-spacing:-.015em}
+  .featured:hover h2{color:var(--blue-dark)}
+  .featured p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+  .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .meta .src{color:var(--blue);font-weight:800;letter-spacing:.02em}
+  .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--muted);opacity:.6}
+
+  .side h3{margin:2px 0 6px;font-size:15px;font-weight:800;color:var(--blue-dark);
+    padding-bottom:10px;border-bottom:2px solid var(--blue)}
+  .side ol{list-style:none;margin:0;padding:0;counter-reset:item}
+  .side li{border-bottom:1px solid var(--blue-line)}
+  .side a{display:flex;gap:14px;padding:14px 2px;align-items:flex-start}
+  .side .num{counter-increment:item;font-weight:800;font-size:20px;color:var(--blue);
+    line-height:1.1;min-width:26px}
+  .side .num::before{content:counter(item)}
+  .side .t{font-weight:700;font-size:15px;line-height:1.4}
+  .side a:hover .t{color:var(--blue-dark)}
+  .side .meta{margin-top:5px}
+
+  /* Daftar berita */
+  .section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+    border-top:2px solid var(--blue);padding-top:18px;margin-bottom:20px}
+  .section-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em}
+  .section-head .info{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}}
+  .card{display:flex;flex-direction:column;border:1px solid var(--blue-line);
+    border-radius:var(--radius);overflow:hidden;background:var(--card);transition:border-color .15s,box-shadow .15s}
+  .card:hover{border-color:var(--blue);box-shadow:0 8px 24px rgba(11,99,206,.10)}
+  .card .imgbox{aspect-ratio:16/9;background:var(--blue-soft);overflow:hidden;
+    display:grid;place-items:center;color:var(--blue)}
+  .card img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{margin:0;font-size:16.5px;line-height:1.42;font-weight:700}
+  .card:hover h3{color:var(--blue-dark)}
+  .card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .read{margin-top:auto;padding-top:6px;font-size:13px;font-weight:700;color:var(--blue);
+    display:inline-flex;align-items:center;gap:6px}
+
+  .more-row{text-align:center;padding:30px 0 10px}
+  .more{min-height:48px;padding:0 34px;border-radius:999px;border:0;background:var(--blue);
+    color:#fff;font-weight:700;font-size:15px}
+  .more:hover{background:var(--blue-dark)}
+  .more[hidden]{display:none}
+
+  /* Keadaan muat / kosong / gagal */
+  .skeleton{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media(max-width:960px){.skeleton{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.skeleton{grid-template-columns:1fr}}
+  .sk{border:1px solid var(--blue-line);border-radius:var(--radius);overflow:hidden}
+  .sk .a{aspect-ratio:16/9;background:var(--blue-soft);animation:pulse 1.2s ease-in-out infinite}
+  .sk .b{height:14px;margin:16px 18px 8px;border-radius:6px;background:var(--blue-soft);animation:pulse 1.2s ease-in-out infinite}
+  .sk .c{height:14px;margin:0 18px 20px;width:60%;border-radius:6px;background:var(--blue-soft);animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.45}}
+  .state{text-align:center;padding:56px 20px;color:var(--muted)}
+  .state h2{color:var(--ink);font-size:20px;margin:0 0 8px}
+  .state p{margin:0 0 20px;font-size:14.5px;line-height:1.6}
+  .state button{min-height:46px;padding:0 28px;border-radius:999px;border:0;
+    background:var(--blue);color:#fff;font-weight:700}
+  [hidden]{display:none !important}
+
+  /* Sumber API, paling bawah */
+  footer{margin-top:44px;border-top:1px solid var(--blue-line);background:#f7fbff}
+  footer .wrap{padding-top:26px;padding-bottom:34px}
+  footer h2{font-size:14px;font-weight:800;color:var(--blue-dark);margin:0 0 10px;
+    letter-spacing:.04em;text-transform:uppercase}
+  footer p{font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 8px;max-width:760px}
+  footer a{color:var(--blue);font-weight:600;word-break:break-all}
+  footer a:hover{text-decoration:underline}
+  .sources{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+  .sources a{
+    display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;
+    border:1px solid var(--blue-line);background:#fff;font-size:13px;font-weight:700;color:var(--blue-dark);
+  }
+  .sources a:hover{border-color:var(--blue);text-decoration:none}
+  .foot-note{border-top:1px solid var(--blue-line);padding-top:16px;font-size:13px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <span id="today">Memuat tanggal</span>
+    <span class="tag">Berita Indonesia terkini, diperbarui otomatis</span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="masthead">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">P</div>
+        <div>
+          <h1>Portal <span>Berita</span></h1>
+          <p>Headline terbaru dari media Indonesia</p>
+        </div>
+      </div>
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Cari berita" aria-label="Cari berita">
+      </label>
+      <button class="refresh" id="refresh" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Perbarui
+      </button>
+    </div>
+    <nav class="cats" id="cats" aria-label="Kategori berita"></nav>
+  </div>
+</header>
+
+<div class="ticker" id="ticker" hidden>
+  <div class="wrap">
+    <span class="label">TERBARU</span>
+    <a id="tickerLink" href="#" target="_blank" rel="noopener"></a>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="loading" class="skeleton" aria-label="Memuat berita">
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+    <div class="sk"><div class="a"></div><div class="b"></div><div class="c"></div></div>
+  </div>
+
+  <div id="content" hidden>
+    <section class="hero" id="hero">
+      <a class="featured" id="featured" href="#" target="_blank" rel="noopener"></a>
+      <aside class="side">
+        <h3>Headline Lainnya</h3>
+        <ol id="sideList"></ol>
+      </aside>
+    </section>
+
+    <div class="section-head">
+      <h2 id="sectionTitle">Berita Terbaru</h2>
+      <span class="info" id="sectionInfo"></span>
+    </div>
+    <section class="grid" id="grid"></section>
+    <div class="more-row">
+      <button class="more" id="more" type="button" hidden>Muat Berita Lainnya</button>
+    </div>
+  </div>
+
+  <div id="state" class="state" hidden>
+    <h2 id="stateTitle"></h2>
+    <p id="stateText"></p>
+    <button id="stateBtn" type="button">Coba Lagi</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Sumber API</h2>
+    <p>Berita di halaman ini ditarik otomatis dari API publik
+      <a href="https://api-berita-indonesia.vercel.app/" target="_blank" rel="noopener">api-berita-indonesia.vercel.app</a>
+      setiap kali halaman dibuka atau tombol Perbarui ditekan.</p>
+    <p>Judul, ringkasan, dan foto adalah milik media asalnya. Klik berita untuk membaca versi lengkapnya di situs media tersebut.</p>
+    <div class="sources">
+      <a href="https://www.cnnindonesia.com/" target="_blank" rel="noopener">CNN Indonesia</a>
+      <a href="https://www.cnbcindonesia.com/" target="_blank" rel="noopener">CNBC Indonesia</a>
+      <a href="https://www.antaranews.com" target="_blank" rel="noopener">ANTARA News</a>
+      <a href="https://www.republika.co.id" target="_blank" rel="noopener">Republika</a>
+      <a href="https://kumparan.com" target="_blank" rel="noopener">kumparan</a>
+      <a href="https://news.okezone.com" target="_blank" rel="noopener">Okezone</a>
+    </div>
+    <div class="foot-note">
+      <span>Portal Berita oleh Bintang Scholz</span>
+      <span id="updatedAt"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var API = "https://api-berita-indonesia.vercel.app/";
+  var CATEGORIES = [
+    { id:"terbaru",     label:"Terbaru" },
+    { id:"nasional",    label:"Nasional" },
+    { id:"internasional", label:"Internasional" },
+    { id:"ekonomi",     label:"Ekonomi" },
+    { id:"teknologi",   label:"Teknologi" },
+    { id:"olahraga",    label:"Olahraga" },
+    { id:"hiburan",     label:"Hiburan" }
+  ];
+  var MIXED_SOURCES = [
+    { path:"cnn/terbaru",      name:"CNN Indonesia" },
+    { path:"cnbc/terbaru",     name:"CNBC Indonesia" },
+    { path:"antara/terbaru",   name:"ANTARA News" },
+    { path:"republika/terbaru",name:"Republika" },
+    { path:"kumparan/terbaru", name:"kumparan" },
+    { path:"okezone/terbaru",  name:"Okezone" }
+  ];
+  var PAGE = 12;
+
+  var els = {
+    today: document.getElementById("today"),
+    cats: document.getElementById("cats"),
+    search: document.getElementById("search"),
+    refresh: document.getElementById("refresh"),
+    ticker: document.getElementById("ticker"),
+    tickerLink: document.getElementById("tickerLink"),
+    loading: document.getElementById("loading"),
+    content: document.getElementById("content"),
+    hero: document.getElementById("hero"),
+    featured: document.getElementById("featured"),
+    sideList: document.getElementById("sideList"),
+    sectionTitle: document.getElementById("sectionTitle"),
+    sectionInfo: document.getElementById("sectionInfo"),
+    grid: document.getElementById("grid"),
+    more: document.getElementById("more"),
+    state: document.getElementById("state"),
+    stateTitle: document.getElementById("stateTitle"),
+    stateText: document.getElementById("stateText"),
+    stateBtn: document.getElementById("stateBtn"),
+    updatedAt: document.getElementById("updatedAt")
+  };
+
+  var state = { category:"terbaru", articles:[], shown:PAGE, query:"", requestId:0, tickerTimer:null, tickerIndex:0 };
+
+  els.today.textContent = new Intl.DateTimeFormat("id-ID",{
+    weekday:"long", day:"numeric", month:"long", year:"numeric"
+  }).format(new Date());
+
+  function el(tag, className, text){
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function timeAgo(iso){
+    var t = new Date(iso).getTime();
+    if (!t) return "";
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return "Baru saja";
+    if (mins < 60) return mins + " menit lalu";
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + " jam lalu";
+    var days = Math.floor(hours / 24);
+    if (days < 7) return days + " hari lalu";
+    return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric"}).format(new Date(t));
+  }
+
+  function metaNode(article){
+    var meta = el("div","meta");
+    meta.appendChild(el("span","src",article.source));
+    var ago = timeAgo(article.pubDate);
+    if (ago){
+      meta.appendChild(el("span","dot"));
+      meta.appendChild(el("span",null,ago));
+    }
+    return meta;
+  }
+
+  function imgNode(article, big){
+    var box = el("div","imgbox");
+    if (article.thumbnail){
+      var img = document.createElement("img");
+      var src = article.thumbnail;
+      if (big) src = src.replace("w=360","w=900");
+      img.src = src;
+      img.alt = article.title;
+      img.loading = big ? "eager" : "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = function(){ img.remove(); box.appendChild(placeholderIcon()); };
+      box.appendChild(img);
+    } else {
+      box.appendChild(placeholderIcon());
+    }
+    return box;
+  }
+
+  function placeholderIcon(){
+    var span = el("span");
+    span.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>';
+    return span;
+  }
+
+  function cardNode(article){
+    var card = el("a","card");
+    card.href = article.link;
+    card.target = "_blank";
+    card.rel = "noopener";
+    card.appendChild(imgNode(article,false));
+    var body = el("div","body");
+    body.appendChild(metaNode(article));
+    body.appendChild(el("h3",null,article.title));
+    if (article.description) body.appendChild(el("p",null,article.description));
+    var read = el("span","read","Baca di " + article.source);
+    var arrow = el("span");
+    arrow.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+    read.appendChild(arrow);
+    body.appendChild(read);
+    card.appendChild(body);
+    return card;
+  }
+
+  function filtered(){
+    if (!state.query) return state.articles;
+    var q = state.query.toLowerCase();
+    return state.articles.filter(function(a){
+      return (a.title + " " + (a.description || "") + " " + a.source).toLowerCase().indexOf(q) !== -1;
+    });
+  }
+
+  function render(){
+    var list = filtered();
+    var searching = !!state.query;
+    els.loading.hidden = true;
+
+    if (!list.length){
+      els.content.hidden = true;
+      els.state.hidden = false;
+      els.stateTitle.textContent = searching ? "Tidak ada hasil" : "Belum ada berita";
+      els.stateText.textContent = searching
+        ? 'Tidak ditemukan berita yang cocok dengan kata "' + state.query + '". Coba kata lain, atau hapus pencarian.'
+        : "Berita untuk kategori ini belum tersedia. Coba kategori lain atau perbarui halaman.";
+      els.stateBtn.textContent = searching ? "Hapus Pencarian" : "Coba Lagi";
+      return;
+    }
+    els.state.hidden = true;
+    els.content.hidden = false;
+
+    var heroCount = searching ? 0 : Math.min(5, list.length);
+    els.hero.hidden = searching || !list.length;
+
+    if (!searching && list.length){
+      var first = list[0];
+      els.featured.href = first.link;
+      els.featured.textContent = "";
+      els.featured.appendChild(imgNode(first,true));
+      var fbody = el("div","body");
+      fbody.appendChild(metaNode(first));
+      fbody.appendChild(el("h2",null,first.title));
+      if (first.description) fbody.appendChild(el("p",null,first.description));
+      els.featured.appendChild(fbody);
+
+      els.sideList.textContent = "";
+      list.slice(1,5).forEach(function(a){
+        var li = el("li");
+        var link = el("a");
+        link.href = a.link; link.target = "_blank"; link.rel = "noopener";
+        link.appendChild(el("span","num"));
+        var box = el("div");
+        box.appendChild(el("div","t",a.title));
+        box.appendChild(metaNode(a));
+        link.appendChild(box);
+        li.appendChild(link);
+        els.sideList.appendChild(li);
+      });
+    }
+
+    var rest = list.slice(heroCount);
+    var catLabel = CATEGORIES.filter(function(c){return c.id===state.category;})[0].label;
+    els.sectionTitle.textContent = searching ? "Hasil Pencarian" : (state.category === "terbaru" ? "Berita Terbaru" : "Berita " + catLabel);
+    els.sectionInfo.textContent = list.length + " berita" + (searching ? ' untuk "' + state.query + '"' : "");
+
+    els.grid.textContent = "";
+    rest.slice(0, state.shown).forEach(function(a){ els.grid.appendChild(cardNode(a)); });
+    els.more.hidden = rest.length <= state.shown;
+  }
+
+  function startTicker(){
+    if (state.tickerTimer) clearInterval(state.tickerTimer);
+    var items = state.articles.slice(0,8);
+    if (!items.length){ els.ticker.hidden = true; return; }
+    els.ticker.hidden = false;
+    state.tickerIndex = 0;
+    function show(){
+      var a = items[state.tickerIndex % items.length];
+      els.tickerLink.textContent = a.title;
+      els.tickerLink.href = a.link;
+      state.tickerIndex++;
+    }
+    show();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      state.tickerTimer = setInterval(show, 5000);
+    }
+  }
+
+  function normalize(posts, sourceName){
+    return (posts || []).filter(function(p){ return p && p.title && p.link; }).map(function(p){
+      return {
+        title: String(p.title).trim(),
+        link: p.link,
+        description: p.description ? String(p.description).trim() : "",
+        thumbnail: p.thumbnail || "",
+        pubDate: p.pubDate || "",
+        source: sourceName
+      };
+    });
+  }
+
+  function fetchJson(path){
+    return fetch(API + path).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(json){
+      if (!json || !json.success || !json.data) throw new Error("Respons API kosong");
+      return json.data.posts || [];
+    });
+  }
+
+  function load(){
+    var myRequest = ++state.requestId;
+    state.shown = PAGE;
+    els.loading.hidden = false;
+    els.content.hidden = true;
+    els.state.hidden = true;
+    els.refresh.classList.add("spinning");
+    els.refresh.disabled = true;
+
+    var job;
+    if (state.category === "terbaru"){
+      job = Promise.allSettled(MIXED_SOURCES.map(function(s){
+        return fetchJson(s.path).then(function(posts){ return normalize(posts, s.name); });
+      })).then(function(results){
+        var all = [];
+        results.forEach(function(r){ if (r.status === "fulfilled") all = all.concat(r.value); });
+        if (!all.length) throw new Error("Semua sumber gagal dimuat");
+        var seen = {};
+        all = all.filter(function(a){
+          var key = a.title.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+        all.sort(function(a,b){ return new Date(b.pubDate) - new Date(a.pubDate); });
+        return all.slice(0, 80);
+      });
+    } else {
+      job = fetchJson("cnn/" + state.category).then(function(posts){
+        var list = normalize(posts, "CNN Indonesia");
+        list.sort(function(a,b){ return new Date(b.pubDate) - new Date(a.pubDate); });
+        return list.slice(0, 80);
+      });
+    }
+
+    job.then(function(articles){
+      if (myRequest !== state.requestId) return;
+      state.articles = articles;
+      var now = new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+      els.updatedAt.textContent = "Terakhir diperbarui pukul " + now;
+      render();
+      startTicker();
+    }).catch(function(){
+      if (myRequest !== state.requestId) return;
+      els.loading.hidden = true;
+      els.content.hidden = true;
+      els.state.hidden = false;
+      els.stateTitle.textContent = "Berita gagal dimuat";
+      els.stateText.textContent = "Koneksi ke API berita sedang bermasalah. Periksa internet kamu, lalu coba lagi.";
+      els.stateBtn.textContent = "Coba Lagi";
+    }).finally(function(){
+      if (myRequest === state.requestId){
+        els.refresh.classList.remove("spinning");
+        els.refresh.disabled = false;
+      }
+    });
+  }
+
+  CATEGORIES.forEach(function(cat){
+    var btn = el("button","cat" + (cat.id === state.category ? " active" : ""), cat.label);
+    btn.type = "button";
+    btn.addEventListener("click", function(){
+      if (state.category === cat.id) return;
+      state.category = cat.id;
+      Array.prototype.forEach.call(els.cats.children, function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      load();
+    });
+    els.cats.appendChild(btn);
+  });
+
+  els.refresh.addEventListener("click", load);
+  els.more.addEventListener("click", function(){
+    state.shown += PAGE;
+    render();
+  });
+  els.stateBtn.addEventListener("click", function(){
+    if (state.query){
+      state.query = "";
+      els.search.value = "";
+      render();
+    } else {
+      load();
+    }
+  });
+
+  var searchTimer = null;
+  els.search.addEventListener("input", function(){
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function(){
+      state.query = els.search.value.trim();
+      state.shown = PAGE;
+      if (state.articles.length) render();
+    }, 200);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
