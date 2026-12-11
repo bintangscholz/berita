@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:,">
 <title>Portal Berita</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,27 +123,6 @@
   .side .t{font-weight:700;font-size:15px;line-height:1.4}
   .side a:hover .t{color:var(--blue-dark)}
   .side .meta{margin-top:5px}
-
-  /* Iklan sponsor */
-  .ad-box{border:1px solid var(--blue-line);border-radius:var(--radius);
-    background:#f7fbff;padding:14px 18px 18px;margin-bottom:36px}
-  .ad-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    flex-wrap:wrap;margin-bottom:14px}
-  .ad-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--blue-dark)}
-  .ad-note{font-size:12px;color:var(--muted)}
-  .ad-body{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
-  .ad-banner{width:300px;max-width:100%;min-height:250px;background:#fff;
-    border:1px solid var(--blue-line);border-radius:10px;overflow:hidden;
-    display:grid;place-items:center}
-  .ad-banner iframe{max-width:100%}
-  .ad-links{display:flex;flex-direction:column;gap:10px;min-width:min(260px,100%)}
-  .ad-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--blue);
-    background:#fff;color:var(--blue-dark);font-weight:700;font-size:14.5px;
-    transition:background .15s,color .15s}
-  .ad-link:hover{background:var(--blue);color:#fff}
-  .ad-links p{margin:2px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);text-align:center}
 
   /* Daftar berita */
   .section-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
@@ -272,38 +251,6 @@
         <h3>Headline Lainnya</h3>
         <ol id="sideList"></ol>
       </aside>
-    </section>
-
-    <section class="ad-box" aria-label="Iklan sponsor">
-      <div class="ad-head">
-        <span class="ad-label">Iklan &bull; Sponsor</span>
-        <span class="ad-note">Konten sponsor dari pihak ketiga</span>
-      </div>
-      <div class="ad-body">
-        <div class="ad-banner">
-          <script>
-            atOptions = {
-              'key' : 'dec92f7efc46c340c7cae80e13ad1e9a',
-              'format' : 'iframe',
-              'height' : 250,
-              'width' : 300,
-              'params' : {}
-            };
-          </script>
-          <script data-cfasync="false" src="https://carwheelcn.com/22/dec92f7efc46c340c7cae80e13ad1e9a"></script>
-        </div>
-        <div class="ad-links">
-          <a class="ad-link" href="https://asiafilm.org/4/7ff606158ca105b26cf0b7dfb277ec90" target="_blank" rel="sponsored noopener noreferrer">
-            Penawaran Sponsor 1
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
-          <a class="ad-link" href="https://apiguinee.org/4/dd7c9aa3f6661c56cf5c75a2836a9617" target="_blank" rel="sponsored noopener noreferrer">
-            Penawaran Sponsor 2
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
-          <p>Tautan sponsor membuka situs pihak ketiga di tab baru.</p>
-        </div>
-      </div>
     </section>
 
     <div class="section-head">
